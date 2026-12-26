@@ -1,0 +1,5 @@
+// Lo genera armar.py. Guarda la app en el teléfono para que abra sin internet.
+const V='vinilos-dc61fe9be4b0',F=['./', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-mask-512.png', 'index.html', 'lib/figtree-latin-400-normal.woff2', 'lib/figtree-latin-600-normal.woff2', 'lib/figtree-latin-800-normal.woff2', 'lib/passion-one-latin-700-normal.woff2', 'local.js', 'manifest.webmanifest', 'recomendados.js'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('vinilos-')&&k!==V)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith((async()=>{const c=await caches.open(V);return await c.match(e.request,{ignoreSearch:true})||fetch(e.request)})())});

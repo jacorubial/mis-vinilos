@@ -1,1 +1,9 @@
-# mis-vinilos
+# Mis vinilos
+
+App instalable para llevar una colección de vinilos: colección, deseados, historia de cada disco, recomendaciones y estadísticas. Funciona sin internet una vez abierta.
+
+Los discos y las fotos se guardan solo en el dispositivo de quien la usa. En este repositorio no hay datos personales.
+
+Al cambiar cualquier archivo, correr `python3 armar.py` para que los teléfonos reciban la versión nueva.
+
+Datos: MusicBrainz. Tapas: Cover Art Archive. Historias: Wikipedia (CC BY-SA 4.0). Tipografías: Passion One y Figtree (OFL).
