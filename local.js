@@ -29,6 +29,14 @@ async function buscar(a,t){const q=x=>mb('release-group/?limit=10&query='+encode
  let l=await q(`releasegroup:"${lu(t)}"`+(a?` AND artist:"${lu(a)}"`:''));if(!l.length&&a)l=await q(N(t+' '+a));
  const s=g=>(N(g.titulo)===N(t)?4:0)+(g.tipo==='Album'?2:0)+(g.sec?0:2);l.sort((x,y)=>s(y)-s(x));const g=l[0];if(!g)return null;
  const tg=[...g.tags].sort((x,y)=>y.count-x.count).map(x=>N(x.name));for(const n of tg){const m=GEN.find(([r])=>r.test(n));if(m){g.genero=m[1];break}}return g}
+const cred=a=>(a||[]).map(c=>c.name+(c.joinphrase||'')).join('');
+async function porCodigo(c){const v=[...new Set([c,c.replace(/^0+/,''),c.padStart(13,'0')])],j=await mb('release/?limit=25&query='+encodeURIComponent(v.map(x=>'barcode:'+x).join(' OR ')));const o=new Map;
+ for(const x of j.releases||[]){const id=x['release-group']?.id;if(!id)continue;const f=(x.media||[]).map(m=>m.format||'').join(' '),vin=/vinyl/i.test(f),y=o.get(id);if(y&&(y.vin||!vin))continue;const l=(x['label-info']||[])[0]||{};
+  o.set(id,{rg:id,titulo:x.title,artista:cred(x['artist-credit']),vin,otro:f&&!vin?f:'',formato:/7"/.test(f)?'Single 7"':(x.media||[]).length>1?'Doble LP':'LP',sello:[l.label?.name,l['catalog-number'],x.date?'edición '+x.date.slice(0,4):''].filter(Boolean).join(', ').slice(0,150)})}
+ return[...o.values()].slice(0,6)}
+async function porTexto(ws){const w=[...new Set(ws.map(N).flatMap(x=>x.split(' ')).filter(x=>x.length>2||/^\d\d$/.test(x)))].filter(x=>!/^(stereo|estereo|mono|long|play|lado|side|rpm|disco|record|records)$/.test(x)).slice(0,14);if(!w.length)return[];
+ const j=await mb('release-group/?limit=60&query='+encodeURIComponent(w.map(x=>`(releasegroup:${x} OR artist:${x})`).join(' OR '))),S=new Set(w);
+ return(j['release-groups']||[]).map(g=>{const artista=cred(g['artist-credit']),T=[...new Set(N(g.title).split(' '))],A=[...new Set(N(artista).split(' '))],h=l=>l.filter(x=>S.has(x)).length/l.length,t=h(T),a=h(A),n=[...new Set([...T,...A])].filter(x=>S.has(x)).length;return{rg:g.id,titulo:g.title,artista,anio:+(g['first-release-date']||'').slice(0,4)||null,s:t+a+n*.4+(t>.6&&a>.6?2:0)+(g['primary-type']==='Album'?.5:0)-((g['secondary-types']||[]).length?.4:0),ok:t>.5||a>.6}}).filter(g=>g.ok).sort((x,y)=>y.s-x.s).slice(0,6)}
 async function tapa(id){const r=await fetch(`https://coverartarchive.org/release-group/${encodeURIComponent(id)}/front-500`,{signal:AbortSignal.timeout(30000)});if(r.status===404)return null;if(!r.ok)throw Error('http '+r.status);const b=await r.blob();return/^image\/(jpeg|png|webp|gif)/.test(b.type)?b:null}
 
 const wiki=(l,p)=>json(`https://${l}.wikipedia.org/w/api.php?`+new URLSearchParams({action:'query',format:'json',origin:'*',formatversion:'2',...p})).then(j=>j.query||{});
@@ -50,4 +58,4 @@ async function historia(d){const o={curiosos:[],disco:'',grabacion:'',banda:'',g
  if(ar){const S=secs(ar.x);o.banda=take(S[0][1],650);if(!o.trompeta)o.trompeta=S.flatMap(x=>sent(x[1])).filter(s=>VI.test(s)&&s.length<420).slice(0,2).join(' ');o.fuentes.push({url:ar.url,title:'Wikipedia: '+ar.t})}
  if(GW[d.genero]){const g=await page('es',GW[d.genero]).catch(()=>null);if(g){o.genero=take(secs(g.x)[0][1],500);o.fuentes.push({url:g.url,title:'Wikipedia: '+g.t})}}
  o.ingles=!!(al?.l==='en'||ar?.l==='en');return al||ar||o.genero?o:null}
-return{db,fotos,copia,restaurar,buscar,tapa,historia,load,N}})();
+return{db,fotos,copia,restaurar,buscar,porCodigo,porTexto,tapa,historia,load,N}})();
