@@ -220,7 +220,7 @@ $('form').onsubmit=async e=>{e.preventDefault();const s=$('save');if(s.disabled)
  try{const me=edit,o=get(me.id),d={lista:me.lista},id=me.id||crypto.randomUUID();for(const f of F){const v=$(f).value.trim();d[f]=NUM.includes(f)?(v===''?null:+v):v}
  let foto=drop?null:me.foto||null;if(blob){foto=(await fotos.upload(blob)).id;me.foto=foto;blob=null}
  d.foto=foto;d.moneda=o&&!me.got?o.moneda||PA[pais][0]:PA[pais][0];if(me.got)d.creado=Date.now();
- if(o&&!same(o,key(d.artista,d.titulo))){d.datos=null;d.mb=null;d.rg=null;d.did=null;d.precios=null;d.tv=0;delete lfail[id]}Object.assign(d,me.ids);d.tapaUrl=foto?'':me.url;if(me.sin)d.tv=2;else if(!foto)d.tv=0;const nw={...d,creado:Date.now(),escuchas:0};if(me.id)await db.doc('discos/'+id).update(d);else{await db.doc('discos/'+id).set(nw);if(!get(id))all=[...all,{...nw,id}]}
+ if(o&&!same(o,key(d.artista,d.titulo))){d.datos=null;d.mb=null;d.rg=null;d.did=null;d.precios=null;d.tv=0;d.cp=0;delete lfail[id]}Object.assign(d,me.ids);d.tapaUrl=foto?'':me.url;if(me.sin)d.tv=2;else if(!foto)d.tv=0;const nw={...d,creado:Date.now(),escuchas:0};if(me.id)await db.doc('discos/'+id).update(d);else{await db.doc('discos/'+id).set(nw);if(!get(id))all=[...all,{...nw,id}]}
  if(o?.foto&&o.foto!==foto)fotos.delete(o.foto).catch(()=>{});
  $('ed').close();toast(me.got?'Pasó a la colección.':'Guardado.');if(!me.id)detail(id);else fill(id)}catch(x){$('err').hidden=false;$('err').textContent='No se pudo guardar. Puede faltar espacio en el teléfono.'}finally{s.disabled=false;s.textContent='Guardar'}};
 
@@ -239,23 +239,28 @@ const refresh=id=>{if($('dt').open&&cur===id)detail(id,1)};
 const hay=d=>d.foto||d.tv===2;
 async function guardarTapa(id,k,x){const im=await Local.imagen(x.tapaUrl),n=get(id);if(!im||!n||n.foto||!same(n,k))return false;const u={tv:2,tapaUrl:im.url||''};if(im.blob)u.foto=(await fotos.upload(im.blob)).id;for(const f of['anio','genero','did','rg'])if(!n[f]&&x[f])u[f]=x[f];return put(id,u)}
 const filling=new Map;
-function fill(id){if(!filling.has(id))filling.set(id,fill1(id).finally(()=>filling.delete(id)));return filling.get(id)}
-async function fill1(id){const d=get(id);if(!d||hay(d)&&(d.mb||d.did))return true;const k=key(d.artista,d.titulo);let red=0,ok=!!hay(d);const p=async f=>{try{return await f()}catch{red++;return null}},t=async x=>{if(x?.tapaUrl&&!ok)ok=await guardarTapa(id,k,x)};
- if(d.tapaUrl)await t({tapaUrl:d.tapaUrl});if(!ok){const w=await p(()=>Local.wikiTapas([d]));await t(w?.get(d))}
+function fill(id,solo){if(!filling.has(id))filling.set(id,fill1(id,solo).finally(()=>filling.delete(id)));return filling.get(id)}
+async function fill1(id,solo){const d=get(id);if(!d||hay(d)&&(solo||d.mb||d.did))return true;const k=key(d.artista,d.titulo);let red=0,ok=!!hay(d);const p=async f=>{try{return await f()}catch{red++;return null}},t=async x=>{if(x?.tapaUrl&&!ok&&await p(()=>guardarTapa(id,k,x)))ok=true};
+ if(d.tapaUrl)await t({tapaUrl:d.tapaUrl});if(!ok)await t(RECOMENDADOS.find(x=>x.tapaUrl&&key(x.artista,x.titulo)===k));
  if(!ok&&Local.tok()){const e=await p(()=>Local.ediciones(d,1));await t(e?.[0])}
- let g=null;if(!ok||!d.anio||!d.genero){g=await p(()=>Local.buscar(d.artista,d.titulo));if(g&&!ok)await t({...g,rg:g.id,tapaUrl:Local.caa(d.rg||g.id)})}
- if(!ok){const l=await p(()=>Local.itunes(d.artista,d.titulo));await t(l?.[0])}
- const n=get(id);if(!same(n,k))return true;const u={};if(g){if(!n.anio&&g.anio)u.anio=g.anio;if(!n.genero&&g.genero)u.genero=g.genero}if(!red||ok){u.mb=1;u.tv=2}await put(id,u);return ok||!red}
+ // Wikipedia e iTunes a la vez; MusicBrainz, que es la más lenta, solo si hace falta.
+ let g=null;const mbz=()=>p(()=>Local.buscar(d.artista,d.titulo)).then(async x=>{g=x;if(x)await t({...x,rg:x.id,tapaUrl:Local.caa(d.rg||x.id)})});
+ if(!ok)await Promise.all([p(()=>Local.wikiTapas([d])).then(w=>t(w?.get(d))),p(()=>Local.itunes(d.artista,d.titulo)).then(l=>t(l?.[0]))]);
+ const n0=get(id);if(!ok||!solo&&n0&&!n0.mb&&(!n0.anio||!n0.genero))await mbz();
+ const n=get(id);if(!same(n,k))return true;const u={};if(g){if(!n.anio&&g.anio)u.anio=g.anio;if(!n.genero&&g.genero)u.genero=g.genero}if(g||!red&&!solo)u.mb=1;if(!red||ok)u.tv=2;if(Object.keys(u).length)await put(id,u);return ok||!red}
 async function learn(id){const d=get(id);if(!d||learning.has(id))return;learning.add(id);delete lfail[id];refresh(id);const k=key(d.artista,d.titulo);
  try{await fill(id);if(Local.tok()&&get(id)&&!get(id).did){const e=await Local.ediciones(get(id),1).catch(()=>[]);if(e[0]&&same(get(id),k))await put(id,{did:e[0].did})}const o=await Local.historia(get(id)||d);if(!o)lfail[id]='No encontré la historia de este disco en Wikipedia. Revisá que el artista y el título estén bien escritos.';else if(same(get(id),k))await db.doc('discos/'+id).update({datos:o})}
  catch{lfail[id]=why()}finally{learning.delete(id);refresh(id)}}
 let run=false,rn=0,rt=0,rerr='',auto1=false;
 const falta=()=>all.filter(d=>!hay(d));
 function drawT(){const n=falta().length;$('tapas').hidden=!run&&(!n||!rerr);$('tapas').innerHTML=`<div class="row"><span style="flex:1 1 200px">${run?`Buscando tapas: ${rn} de ${rt}. Podés seguir usando la app.`:`${E(rerr)} Faltan ${n} tapas.`}</span><button data-tapas style="border-color:#111">${run?'Parar':'Seguir buscando'}</button></div>`}
-async function tapas(){if(run){run=false;drawT();return}const l=falta().map(d=>d.id);if(!l.length)return;run=true;rerr='';rn=0;rt=l.length;drawT();let bad=0;const uno=()=>{rn++;drawT()};
+async function tapas(){if(run){run=false;drawT();return}const l=falta().map(d=>d.id);if(!l.length){copiar().then(datos);return}run=true;rerr='';rn=0;rt=l.length;drawT();let bad=0;const uno=()=>{rn++;drawT()};
  // Primero Wikipedia, de a doce discos por consulta; después, uno por uno, el resto de las fuentes.
- for(let i=0;i<l.length&&run;i+=12){const g=l.slice(i,i+12).map(get).filter(d=>d&&!hay(d)&&!d.tapaUrl);if(!g.length)continue;try{const m=await Local.wikiTapas(g);await Promise.all([...m].map(async([d,x])=>{if(await guardarTapa(d.id,key(d.artista,d.titulo),x))uno()}))}catch{break}}
- for(const id of l){if(!run)break;const d=get(id);if(!d||hay(d))continue;if(await fill(id)){bad=0;uno()}else if(++bad>=4){rerr=why();break}}run=false;drawT()}
+ for(let i=0;i<l.length&&run;i+=12){const g=l.slice(i,i+12).map(get).filter(d=>d&&!hay(d)&&!d.tapaUrl&&!RECOMENDADOS.some(x=>x.tapaUrl&&key(x.artista,x.titulo)===key(d.artista,d.titulo)));if(!g.length)continue;try{const m=await Local.wikiTapas(g);await Promise.all([...m].map(async([d,x])=>{if(await guardarTapa(d.id,key(d.artista,d.titulo),x).catch(()=>false))uno()}))}catch{break}}
+ for(const id of l){if(!run)break;const d=get(id);if(!d||hay(d))continue;if(await fill(id,true)){bad=0;uno()}else if(++bad>=4){rerr=why();break}}run=false;drawT();if(!rerr&&falta().length)rerr='Algunos sitios están saturados.';drawT();await copiar();datos()}
+let dat=false;async function datos(){if(dat)return;dat=true;let bad=0;for(const d of all.filter(d=>!d.mb&&(!d.anio||!d.genero))){if(run)break;await fill(d.id);if(get(d.id)?.mb)bad=0;else if(++bad>=4)break}dat=false}
+// Tapas que se ven pero no se pudieron bajar: se intenta una vez más, para tenerlas sin internet.
+async function copiar(){for(const d of all.filter(d=>!d.foto&&d.tapaUrl&&!d.cp)){const im=await Local.imagen(d.tapaUrl).catch(()=>null),n=get(d.id);if(!n||n.foto||n.tapaUrl!==d.tapaUrl)continue;await put(d.id,im?.blob?{foto:(await fotos.upload(im.blob)).id,tapaUrl:'',cp:1}:{cp:1})}}
 const auto=id=>{const d=get(id);if(d&&d.datos&&!hay(d))fill(id);if(d&&!d.datos&&!lfail[id])learn(id)};
 function hist(d){const o=d.datos,b=learning.has(d.id);
  return`<section class="hist"><h2>La historia del disco</h2>${b?`<p role="status" style="margin-top:10px">Buscando la historia de este disco. Tarda unos segundos.</p>`:''}${lfail[d.id]?`<p class="warn">${E(lfail[d.id])}</p>`:''}

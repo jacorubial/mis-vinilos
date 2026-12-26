@@ -24,11 +24,11 @@ const N=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLower
 const near=(a,b)=>{a=N(a).replace(/^(the|los|las|el|la) /,'');b=N(b).replace(/^(the|los|las|el|la) /,'');return!!a&&!!b&&(a===b||(Math.min(a.length,b.length)>3&&(a.includes(b)||b.includes(a))))};
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 // Estos sitios suelen contestar "ocupado": se reintenta con pausas cada vez más largas.
-const json=async u=>{for(let i=0;;i++){let r=null;try{r=await fetch(u,{signal:AbortSignal.timeout(20000)})}catch(e){if(i>=4||navigator.onLine===false)throw e}
- if(r?.ok)return r.json();if(r&&(i>=4||![429,500,502,503,504].includes(r.status))){const e=Error('http '+r.status);e.status=r.status;throw e}await espera([1500,3000,6000,12000][i])}};
+const json=async(u,max=4)=>{for(let i=0;;i++){let r=null;try{r=await fetch(u,{signal:AbortSignal.timeout(20000)})}catch(e){if(i>=max||navigator.onLine===false)throw e}
+ if(r?.ok)return r.json();if(r&&(i>=max||![429,500,502,503,504].includes(r.status))){const e=Error('http '+r.status);e.status=r.status;throw e}await espera([1200,2500,5000,9000,12000][i])}};
 const cola=ms=>{let q=Promise.resolve();return f=>{const p=q.then(f);q=p.catch(()=>{}).then(()=>espera(ms));return p}};
 const cmb=cola(1100),cwi=cola(300),cit=cola(3200),cdi=cola(1050);
-const mb=u=>cmb(()=>json('https://musicbrainz.org/ws/2/'+u+'&fmt=json'));
+const mb=u=>cmb(()=>json('https://musicbrainz.org/ws/2/'+u+'&fmt=json',5));
 const GEN=[[/ska punk|skacore/,'Ska punk'],[/rock nacional|argentine rock|rock argentino/,'Rock nacional'],[/\bska\b|2 tone/,'Ska'],[/rocksteady/,'Rocksteady'],[/reggae|dub/,'Reggae'],[/tango/,'Tango'],[/folklore|nueva cancion|argentine folk/,'Folklore'],[/bossa/,'Bossa nova'],[/salsa/,'Salsa'],[/jazz|bebop|hard bop/,'Jazz'],[/blues/,'Blues'],[/soul|funk|motown/,'Soul y funk'],[/metal/,'Metal'],[/punk/,'Punk'],[/classical/,'Clásica'],[/soundtrack/,'Bandas sonoras'],[/electronic|house|techno/,'Electrónica'],[/cumbia/,'Cumbia'],[/rock/,'Rock'],[/pop/,'Pop']];
 const lu=s=>s.replace(/["\\]/g,' ');
 async function buscar(a,t){const q=x=>mb('release-group/?limit=10&query='+encodeURIComponent(x)).then(j=>(j['release-groups']||[]).map(g=>({id:g.id,titulo:g.title,artista:(g['artist-credit']||[]).map(c=>c.name+(c.joinphrase||'')).join(''),anio:+(g['first-release-date']||'').slice(0,4)||null,tipo:g['primary-type'],sec:(g['secondary-types']||[]).length,tags:g.tags||[]})).filter(g=>near(g.titulo,t)&&(!a||near(g.artista,a))));
@@ -45,15 +45,18 @@ async function porTexto(ws){const w=[...new Set(ws.map(N).flatMap(x=>x.split(' '
  const j=await mb('release-group/?limit=60&query='+encodeURIComponent(w.map(x=>`(releasegroup:${x} OR artist:${x})`).join(' OR '))),S=new Set(w);
  return(j['release-groups']||[]).map(g=>{const artista=cred(g['artist-credit']),T=[...new Set(N(g.title).split(' '))],A=[...new Set(N(artista).split(' '))],h=l=>l.filter(x=>S.has(x)).length/l.length,t=h(T),a=h(A),n=[...new Set([...T,...A])].filter(x=>S.has(x)).length;return{rg:g.id,titulo:g.title,artista,anio:+(g['first-release-date']||'').slice(0,4)||null,s:t+a+n*.4+(t>.6&&a>.6?2:0)+(g['primary-type']==='Album'?.5:0)-((g['secondary-types']||[]).length?.4:0),ok:t>.5||a>.6}}).filter(g=>g.ok).sort((x,y)=>y.s-x.s).slice(0,6)}
 const caa=(id,t=500)=>`https://coverartarchive.org/release-group/${encodeURIComponent(id)}/front-${t}`;
-// Baja la imagen para tenerla sin internet. Si el sitio no deja copiarla pero sí mostrarla, devuelve la dirección.
-async function imagen(url){if(!/^https:/.test(url||''))return null;try{const r=await fetch(url,{signal:AbortSignal.timeout(30000),referrerPolicy:'no-referrer'});if(r.status===404)return null;if(r.ok){const b=await r.blob();if(/^image\/(jpeg|png|webp|gif)/.test(b.type)&&b.size>1500)return{blob:b}}}catch{}
- return new Promise(k=>{const i=new Image,t=setTimeout(()=>k(null),20000);i.referrerPolicy='no-referrer';i.onload=()=>{clearTimeout(t);k(i.naturalWidth>60?{url}:null)};i.onerror=()=>{clearTimeout(t);k(null)};i.src=url})}
-async function itunes(a,t){const j=await cit(()=>fetch('https://itunes.apple.com/search?'+new URLSearchParams({term:N(a+' '+t),entity:'album',limit:'10'}),{signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():{results:[]}));
+// Baja la imagen para tenerla sin internet. Si el sitio no deja copiarla pero sí mostrarla, devuelve la dirección. null: no existe; error: no se pudo saber.
+async function imagen(url){if(!/^https:/.test(url||''))return null;try{const f=()=>fetch(url,{signal:AbortSignal.timeout(30000),referrerPolicy:'no-referrer'});let r=await f();if(r.status===429||r.status===503){await espera(2000);r=await f()}if(r.status===404)return null;if(r.ok){const b=await r.blob();if(/^image\/(jpeg|png|webp|gif)/.test(b.type)&&b.size>1500)return{blob:b}}}catch{}
+ return new Promise((k,no)=>{const i=new Image,t=setTimeout(()=>no(Error('imagen')),20000);i.referrerPolicy='no-referrer';i.onload=()=>{clearTimeout(t);k(i.naturalWidth>60?{url}:null)};i.onerror=()=>{clearTimeout(t);no(Error('imagen'))};i.src=url})}
+async function itunes(a,t){let j={};for(const c of['US','AR']){j=await cit(()=>fetch('https://itunes.apple.com/search?'+new URLSearchParams({term:N(a+' '+t),entity:'album',limit:'10',country:c}),{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('http '+r.status);return r.json()}));if(j.results?.length)break}
  return(j.results||[]).filter(x=>near(x.collectionName?.replace(/\s*[([].*$/,''),t)&&near(x.artistName,a)&&x.artworkUrl100).map(x=>({titulo:x.collectionName,artista:x.artistName,anio:null,tapaUrl:x.artworkUrl100.replace(/\d+x\d+bb/,'600x600bb')}))}
 // Tapas de Wikipedia en inglés, muchas por consulta. La descripción ("1983 studio album by…") confirma que es ese disco.
-async function wikiTapas(l){const out=new Map,mj=t=>t.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' '),P=[];
+// Si Wikipedia está saturada, se la deja descansar un minuto y se usan las otras fuentes.
+let pausa=0;
+async function wikiTapas(l){if(Date.now()<pausa)throw Error('pausa');try{return await wikiT(l)}catch(e){pausa=Date.now()+6e4;throw e}}
+async function wikiT(l){const out=new Map,mj=t=>t.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' '),P=[];
  for(const d of l){const t=d.titulo.replace(/[|#<>[\]{}]/g,' ').trim();if(!t)continue;const T=t.charAt(0).toUpperCase()+t.slice(1),A=d.artista.replace(/[|#<>[\]{}]/g,' ').trim();for(const c of new Set([T,mj(t),`${T} (album)`,`${T} (${A} album)`]))P.push([d,c])}
- for(let i=0;i<P.length;i+=48){const b=P.slice(i,i+48),q=await cwi(()=>wiki('en',{redirects:'1',prop:'pageimages|description',piprop:'thumbnail',pithumbsize:'500',pilimit:'50',pilicense:'any',titles:b.map(x=>x[1]).join('|')}));
+ for(let i=0;i<P.length;i+=48){const b=P.slice(i,i+48),q=await cwi(()=>wiki('en',{redirects:'1',prop:'pageimages|description',piprop:'thumbnail',pithumbsize:'500',pilimit:'50',pilicense:'any',titles:b.map(x=>x[1]).join('|')},1));
   const m={};for(const x of[...(q.normalized||[]),...(q.redirects||[])])m[x.from]=x.to;const pg=new Map((q.pages||[]).map(p=>[p.title,p]));
   for(const[d,c]of b){let t=m[c]||c;t=m[t]||t;const p=pg.get(t),de=N(p?.description),an=N(d.artista).replace(/^(the|los|las|el|la) /,'').split(' ').filter(w=>w.length>2);if(!out.has(d)&&p?.thumbnail&&/\b(album|soundtrack|ep)\b/.test(de)&&(an.length?an.some(w=>de.split(' ').includes(w)):de.includes(N(d.artista))))out.set(d,{tapaUrl:p.thumbnail.source.split('?')[0],anio:+(/\b(19|20)\d\d\b/.exec(de)||[])[0]||null})}}
  return out}
@@ -88,7 +91,7 @@ async function catalogo(q){if(tok()){const j=await dg('database/search',{q,type:
  const x=lu(q),j=await mb('release-group/?limit=60&query='+encodeURIComponent(`primarytype:album AND (artist:"${x}" OR releasegroup:"${x}")`));
  return(j['release-groups']||[]).map(g=>({rg:g.id,titulo:g.title,artista:cred(g['artist-credit']),anio:+(g['first-release-date']||'').slice(0,4)||null,genero:gen((g.tags||[]).map(t=>t.name)),sec:(g['secondary-types']||[]).length,tapaUrl:caa(g.id,250)})).sort((a,b)=>a.sec-b.sec||(a.anio||9999)-(b.anio||9999))}
 
-const wiki=(l,p)=>json(`https://${l}.wikipedia.org/w/api.php?`+new URLSearchParams({action:'query',format:'json',origin:'*',formatversion:'2',...p})).then(j=>j.query||{});
+const wiki=(l,p,max)=>json(`https://${l}.wikipedia.org/w/api.php?`+new URLSearchParams({action:'query',format:'json',origin:'*',formatversion:'2',...p}),max).then(j=>j.query||{});
 const page=async(l,t)=>{const p=(await wiki(l,{prop:'extracts|pageprops',explaintext:'1',redirects:'1',titles:t})).pages?.[0];return p?.extract&&!('disambiguation'in(p.pageprops||{}))?{t:p.title,x:p.extract,l,url:`https://${l}.wikipedia.org/wiki/`+encodeURIComponent(p.title.replace(/ /g,'_'))}:null};
 const find=async(l,q,ok,test)=>{const c=((await wiki(l,{list:'search',srsearch:q,srlimit:'8'})).search||[]).map(x=>x.title).filter(ok).sort((a,b)=>/\((álbum|album)/i.test(b)-/\((álbum|album)/i.test(a)).slice(0,3);for(const t of c){const p=await page(l,t);if(p&&test(p))return p}return null};
 const bare=t=>t.replace(/\s*\([^)]*\)\s*$/,'');

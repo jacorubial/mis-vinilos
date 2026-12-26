@@ -14,20 +14,20 @@ Fishbone|Truth and Soul|1988|Ska|Ska, funk y metal de Los Ángeles, con vientos 
 Operation Ivy|Energy|1989|Ska punk|El único disco de estudio de una banda clave para todo el ska punk posterior.||en/a/ae/Operation_Ivy_-_Energy_%281989%29.jpg
 Rancid|...And Out Come the Wolves|1995|Ska punk|Punk con momentos de ska de dos ex Operation Ivy.||en/0/08/Rancid_-_...And_Out_Come_the_Wolves_cover.jpg
 The Mighty Mighty Bosstones|Let's Face It|1997|Ska punk|Incluye "The Impression That I Get", con sus vientos inconfundibles.|t|en/0/0a/Let%27s_Face_It_Bosstones_cover.jpg
-Reel Big Fish|Turn the Radio Off|1996|Ska punk|Tercera ola del ska con vientos en primer plano.|t
-Ska-P|El vals del obrero|1996|Ska punk|El clásico del ska punk español.|t
-Bob Marley & The Wailers|Exodus|1977|Reggae|Grabado en Londres, reúne "Jamming", "One Love" y "Three Little Birds".|
-Toots & The Maytals|Funky Kingston|1973|Reggae|Toots Hibbert viene de los años del ska y acá lleva el soul al reggae.|t
+Reel Big Fish|Turn the Radio Off|1996|Ska punk|Tercera ola del ska con vientos en primer plano.|t|en/7/74/Reel_Big_Fish_-_Turn_the_Radio_Off_cover.jpg
+Ska-P|El vals del obrero|1996|Ska punk|El clásico del ska punk español.|t|en/4/4d/El_Vals_del_Obrero.jpg
+Bob Marley & The Wailers|Exodus|1977|Reggae|Grabado en Londres, reúne "Jamming", "One Love" y "Three Little Birds".||en/b/b8/Bob_Marley_and_the_Wailers_-_Exodus.png
+Toots & The Maytals|Funky Kingston|1973|Reggae|Toots Hibbert viene de los años del ska y acá lleva el soul al reggae.|t|en/b/bc/Funky_Kingston_cover.jpg
 Los Pericos|El ritual de la banana|1987|Reggae|El debut que llevó el reggae a las radios argentinas.|a
-Miles Davis|Kind of Blue|1959|Jazz|Trompeta, silencio y espacio. Con Coltrane, Cannonball Adderley y Bill Evans.|t
-Miles Davis|Sketches of Spain|1960|Jazz|Miles con los arreglos orquestales de Gil Evans, a partir de música española.|t
-Lee Morgan|The Sidewinder|1964|Jazz|Un trompetista de Blue Note con un groove que casi se puede bailar.|t
-Clifford Brown & Max Roach|Clifford Brown & Max Roach|1954|Jazz|Clifford Brown es una referencia obligada para cualquier trompetista.|t
-Chet Baker|Chet Baker Sings|1954|Jazz|El sonido íntimo del cool: Chet toca la trompeta y canta con la misma suavidad.|t
-Freddie Hubbard|Red Clay|1970|Jazz|Trompeta potente entre el hard bop y el funk, con Herbie Hancock en teclados.|t
-Art Blakey & The Jazz Messengers|Moanin'|1959|Jazz|Un manual del hard bop, con un Lee Morgan muy joven en trompeta.|t
-Ella Fitzgerald & Louis Armstrong|Ella and Louis|1956|Jazz|Dos voces enormes y la trompeta de Satchmo.|t
-John Coltrane|A Love Supreme|1965|Jazz|Una suite en cuatro partes grabada con su cuarteto clásico.|
+Miles Davis|Kind of Blue|1959|Jazz|Trompeta, silencio y espacio. Con Coltrane, Cannonball Adderley y Bill Evans.|t|en/1/10/Miles_Davis_-_Kind_of_Blue_album_cover.jpg
+Miles Davis|Sketches of Spain|1960|Jazz|Miles con los arreglos orquestales de Gil Evans, a partir de música española.|t|en/4/4e/Miles_Davis_-_Sketches_of_Spain.png
+Lee Morgan|The Sidewinder|1964|Jazz|Un trompetista de Blue Note con un groove que casi se puede bailar.|t|en/e/e2/Lee_Morgan-The_Sidewinder_%28album_cover%29.jpg
+Clifford Brown & Max Roach|Clifford Brown & Max Roach|1954|Jazz|Clifford Brown es una referencia obligada para cualquier trompetista.|t|en/0/07/CliffordBrownMaxRoach.jpg
+Chet Baker|Chet Baker Sings|1954|Jazz|El sonido íntimo del cool: Chet toca la trompeta y canta con la misma suavidad.|t|en/6/60/Chet_Baker_Sings.jpg
+Freddie Hubbard|Red Clay|1970|Jazz|Trompeta potente entre el hard bop y el funk, con Herbie Hancock en teclados.|t|en/f/fa/FreddieHubbard_RedClay.jpg
+Art Blakey & The Jazz Messengers|Moanin'|1959|Jazz|Un manual del hard bop, con un Lee Morgan muy joven en trompeta.|t|en/c/cb/Moanin%27_%28Art_Blakey%29.jpg
+Ella Fitzgerald & Louis Armstrong|Ella and Louis|1956|Jazz|Dos voces enormes y la trompeta de Satchmo.|t|en/0/0d/Ellaandlouis.jpg
+John Coltrane|A Love Supreme|1965|Jazz|Una suite en cuatro partes grabada con su cuarteto clásico.||en/9/9a/John_Coltrane_-_A_Love_Supreme.jpg
 Dave Brubeck|Time Out|1959|Jazz|Compases poco comunes y un éxito inesperado: "Take Five".|
 Gato Barbieri|Chapter One: Latin America|1973|Jazz|El saxofonista rosarino junta jazz con música y músicos de la región.|ta|en/8/8a/Chapter_one.jpg
 Herb Alpert & The Tijuana Brass|Whipped Cream & Other Delights|1965|Pop|Trompetas al frente y una de las tapas más famosas del vinilo.|t|en/d/da/HA_WhippedCream.jpg
