@@ -1,4 +1,4 @@
-# Mis vinilos
+# Marianoteca
 
 App instalable para llevar una colección de vinilos: colección, deseados, historia de cada disco, recomendaciones y estadísticas. Funciona sin internet una vez abierta.
 

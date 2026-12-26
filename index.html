@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mis vinilos</title>
-<meta name="robots" content="noindex"><meta name="theme-color" content="#74c6f1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mis vinilos">
+<title>Marianoteca</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#74c6f1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Marianoteca">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
 @font-face{font-family:Figtree;font-weight:400;src:url(lib/figtree-latin-400-normal.woff2)}@font-face{font-family:Figtree;font-weight:600;src:url(lib/figtree-latin-600-normal.woff2)}@font-face{font-family:Figtree;font-weight:800;src:url(lib/figtree-latin-800-normal.woff2)}@font-face{font-family:'Passion One';font-weight:700;src:url(lib/passion-one-latin-700-normal.woff2)}
@@ -76,10 +76,10 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:14px 0}dt{col
 #ed .end,#bk .end{position:sticky;bottom:calc(-1*clamp(18px,4vw,30px));background:var(--bg);padding-block:12px;margin-bottom:-12px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;border:1px solid #fff5;padding:8px 10px 8px 20px;border-radius:26px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);z-index:9;min-height:48px}
 #toast button{border-color:#fff;min-height:40px}
-@media(max-width:640px){header .w{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;padding-block:18px}h1{font-size:40px;white-space:nowrap}header p{font-size:16px;margin:8px 0 12px}#deck{width:100%}
+@media(max-width:640px){header .w{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;padding-block:18px}h1{font-size:min(9.2vw,40px);white-space:nowrap}header p{font-size:16px;margin:8px 0 12px}#deck{width:100%}
 nav{padding-bottom:env(safe-area-inset-bottom);position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border:0;border-top:1.5px solid var(--line)}nav .w{padding-inline:4px;gap:0}nav a{flex:1;text-align:center;font-size:15px;padding:16px 2px 13px;border-bottom:0;border-top:4px solid transparent}main{padding-bottom:120px}#toast{bottom:calc(74px + env(safe-area-inset-bottom))}.row>#bulk,.row>#scan,.row>#porart,.row>#scan2,.row>[data-add]{padding-inline:14px}#count{flex-basis:100%!important}.end button,.acts button,.wish button:not(.link){padding-inline:14px}.bar{grid-template-columns:1fr 1fr}.bar :first-child{grid-column:1/-1}.wish{grid-template-columns:76px minmax(0,1fr);gap:14px}.det{grid-template-columns:1fr}.det .cv{max-width:170px}}
 </style></head><body>
-<header><div class="w"><div><h1>Mis vinilos</h1><p id="now">Tus discos, los que te faltan y la historia detrás de cada uno.</p>
+<header><div class="w"><div><h1>Marianoteca</h1><p id="now">Tus discos, los que te faltan y la historia detrás de cada uno.</p>
 <button class="p" id="more" hidden>Leer su historia</button> <button id="mu" aria-pressed="false" hidden>Poner música</button> <button id="inst" hidden>Instalar la app</button></div>
 <svg id="deck" viewBox="0 0 620 432" role="img" aria-label="Tocadiscos con una jarra de cerveza y una trompeta"><defs><pattern id="ck" width="24" height="24" patternUnits="userSpaceOnUse" y="278"><rect width="24" height="24" fill="#fff"/><path d="M0 0H12V12H0ZM12 12H24V24H12Z" fill="#111"/></pattern><linearGradient id="be" x2="1"><stop stop-color="#ffcf52"/><stop offset="1" stop-color="#ef9a17"/></linearGradient><linearGradient id="br" x2="0" y2="1"><stop stop-color="#ffe08a"/><stop offset="1" stop-color="#d98a12"/></linearGradient></defs>
 <path d="M22 304H600V318H22Z" fill="#0003"/><rect x="10" y="10" width="440" height="294" rx="14" fill="#fff"/><path d="M10 278H450V290A14 14 0 0 1 436 304H24A14 14 0 0 1 10 290Z" fill="url(#ck)"/><circle cx="204" cy="147" r="131" fill="#c9d3d9"/>
@@ -328,9 +328,9 @@ db.doc('ajustes/discogs').onSnapshot(s=>{const v=s.exists?s.data():null;if(JSON.
 function amano(){const t=toma;$('sc').close();openEd('coleccion');if(t){blob=t;prev()}}
 document.addEventListener('visibilitychange',()=>{if($('sc').open)document.hidden?apagar():prender()});
 const bajar=(n,b)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
-$('cop').onclick=async()=>{$('cop').disabled=true;$('copm').textContent='Preparando la copia…';try{const d=new Date();bajar(`mis-vinilos-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,await Local.copia());$('copm').textContent='La copia quedó en tus descargas.'}catch{$('copm').textContent='No se pudo hacer la copia.'}finally{$('cop').disabled=false}};
-$('res').onclick=()=>$('resf').click();$('resf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('copm').textContent='Abriendo la copia…';try{const n=await Local.restaurar(f);$('copm').textContent=`Listo: ${n} discos recuperados. Los que ya tenías siguen acá.`}catch{$('copm').textContent='Ese archivo no es una copia de Mis vinilos.'}};
-$('csv').onclick=async()=>{const h=['lista',...F,'escuchas'],c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};try{bajar('mis-vinilos.csv',new Blob(['\ufeff'+[h,...all.map(d=>h.map(k=>d[k]))].map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'}))}catch{toast('No se descargó la lista.')}};
+$('cop').onclick=async()=>{$('cop').disabled=true;$('copm').textContent='Preparando la copia…';try{const d=new Date();bajar(`marianoteca-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,await Local.copia());$('copm').textContent='La copia quedó en tus descargas.'}catch{$('copm').textContent='No se pudo hacer la copia.'}finally{$('cop').disabled=false}};
+$('res').onclick=()=>$('resf').click();$('resf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('copm').textContent='Abriendo la copia…';try{const n=await Local.restaurar(f);$('copm').textContent=`Listo: ${n} discos recuperados. Los que ya tenías siguen acá.`}catch{$('copm').textContent='Ese archivo no es una copia de Marianoteca.'}};
+$('csv').onclick=async()=>{const h=['lista',...F,'escuchas'],c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};try{bajar('marianoteca.csv',new Blob(['\ufeff'+[h,...all.map(d=>h.map(k=>d[k]))].map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'}))}catch{toast('No se descargó la lista.')}};
 
 addEventListener('hashchange',show);show();
 const bad=()=>{$('status').hidden=false;$('status').textContent='No se pudieron abrir los discos guardados. Si estás en modo incógnito, abrí la página en una ventana normal.'};
