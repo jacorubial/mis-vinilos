@@ -39,7 +39,7 @@ nav{border-bottom:1.5px solid var(--line)}
 nav .w{display:flex;gap:4px 26px;overflow-x:auto}
 nav a{flex:none;padding:15px 0 12px;font-weight:800;color:var(--soft);text-decoration:none;border-bottom:4px solid transparent}
 nav a[aria-current]{color:var(--ink);border-color:var(--act)}
-main{padding-block:26px 90px;min-height:50vh}
+main{padding-block:26px 90px;min-height:50vh}.firma{width:84px;height:34px;margin:44px auto 0;background:var(--soft);-webkit-mask:url(firma.png) center/contain no-repeat;mask:url(firma.png) center/contain no-repeat}
 .bar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-block:18px}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(168px,44%),1fr));gap:26px 18px}
 .card{display:block;border:0;border-radius:4px;padding:0;text-align:left;font-weight:400;min-height:0;width:100%}
@@ -98,6 +98,7 @@ nav{padding-bottom:env(safe-area-inset-bottom);position:fixed;inset:auto 0 0;z-i
 <section id="v-numeros" hidden><div class="row"><h2 style="flex:1 1 200px">En números</h2><button id="csv" hidden>Descargar lista</button></div><div id="nums"></div><div class="empty" id="dgp"></div><div class="empty" id="musec"><h2>Música de fondo</h2><p id="mun">Elegí una canción guardada en este teléfono y suena mientras usás la app.</p><div class="row"><button id="mue">Elegir canción</button><button id="muq" hidden>Quitar</button><input type="file" id="muf" accept="audio/*,.mp3" hidden></div><form id="mcf" class="row" style="margin-top:14px"><input id="mck" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Clave de la canción de la app" aria-label="Clave de la canción de la app" style="flex:1 1 200px"><button class="p">Activar</button></form><p id="mcm" class="sm" role="status" style="margin:10px 0 0"></p></div>
 <div class="empty"><h2>Copia de seguridad</h2><p>Tus discos, tus fotos y tu música se guardan solo en este teléfono. Si lo cambiás o borrás los datos del navegador, se pierden. Guardá una copia cada tanto y mandátela por mail o WhatsApp. También sirve para pasar la colección a otro teléfono.</p><div class="row"><button class="p" id="cop">Guardar una copia</button><button id="res">Abrir una copia</button><input type="file" id="resf" accept=".json,application/json" hidden></div><p class="sm" id="copm" role="status" style="margin:12px 0 0"></p></div>
 <p class="sm soft" style="margin-top:24px">Datos de discos: MusicBrainz y Discogs. Tapas: Wikipedia, Cover Art Archive, iTunes y Discogs. Historias: textos de Wikipedia, con licencia CC BY-SA 4.0, resumidos. El artista y el título se envían a esos sitios para buscarlos. Esta app usa la API de Discogs, pero no está afiliada, patrocinada ni avalada por Discogs. «Discogs» es una marca de Zink Media, LLC.</p></section>
+<div class="firma" role="img" aria-label="By Jaco"></div>
 </main>
 
 <dialog id="ed" aria-labelledby="edt"><form id="form"><h2 id="edt"></h2>
